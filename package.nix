@@ -23,7 +23,7 @@
 }:
 
 let
-  version = "2.11.0";
+  version = "2.12.0";
 
   pnpm = pnpm_11.override { nodejs-slim = nodejs_24; };
   electron = electron_42-bin;
@@ -96,7 +96,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-olvYVjBGHoHhn9dbxUkAdeBl0UMGzLT3dlQae2z4mfM=";
+    hash = "sha256-HCY5ViX16bpLSX9OpsK1SdPxrwRKUSwHIEUjaqhNFA8=";
   };
 
   nativeBuildInputs = [
