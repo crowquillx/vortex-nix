@@ -5,7 +5,7 @@
   autoPatchelfHook,
   copyDesktopItems,
   dotnetCorePackages,
-  electron_42-bin,
+  electron_45-bin,
   fetchPnpmDeps,
   fetchurl,
   fontconfig,
@@ -26,7 +26,7 @@ let
   version = "2.12.0";
 
   pnpm = pnpm_11.override { nodejs-slim = nodejs_24; };
-  electron = electron_42-bin;
+  electron = electron_45-bin;
 
   levelPivot = fetchurl {
     url = "https://nexus-mods.github.io/duckdb-level-pivot/current_release/v1.5.1/linux_amd64/level_pivot.duckdb_extension.gz";
@@ -96,7 +96,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) version src;
     inherit pnpm;
     fetcherVersion = 4;
-    hash = "sha256-HCY5ViX16bpLSX9OpsK1SdPxrwRKUSwHIEUjaqhNFA8=";
+    hash = "sha256-groc8tqbKtcRF80hRn7Nx47NlcAIYfnDZ0oFGgAdrMk=";
   };
 
   nativeBuildInputs = [
@@ -128,8 +128,9 @@ stdenv.mkDerivation (finalAttrs: {
     VORTEX_SKIP_SUBMODULES = "1";
     VORTEX_VERSION = version;
     npm_config_runtime = "electron";
-    npm_config_target = "42.3.3";
+    npm_config_target = electron.version;
     npm_config_nodedir = electron.headers;
+    npm_package_config_node_gyp_nodedir = electron.headers;
   };
 
   postPatch = ''
