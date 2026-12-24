@@ -1,7 +1,7 @@
 # Vortex for NixOS
 
 This repository builds Nexus Mods' tagged Vortex source directly on NixOS
-using nixpkgs' Electron 42 runtime.
+using nixpkgs' Electron 45 runtime.
 
 Run it from this checkout with:
 
