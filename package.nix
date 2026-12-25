@@ -29,7 +29,7 @@ let
   electron = electron_45-bin;
 
   levelPivot = fetchurl {
-    url = "https://nexus-mods.github.io/duckdb-level-pivot/current_release/v1.5.1/linux_amd64/level_pivot.duckdb_extension.gz";
+    url = "https://raw.githubusercontent.com/Nexus-Mods/duckdb-level-pivot/e00cbc4fef52e877c843d6186b558bdd0300483e/current_release/v1.5.1/linux_amd64/level_pivot.duckdb_extension.gz";
     hash = "sha256-+CKjeCbhl1VXrv+7MPwaea1KEEi0VaQpugtr8DEBMGU=";
   };
 
