@@ -101,38 +101,44 @@ jobs:
           PY
           nix flake update vortex-src
 
-      - name: Update mutable source hashes
+      - name: Update levelPivot source
         if: steps.release.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - <<'PY'
+          revision="$(gh api repos/Nexus-Mods/duckdb-level-pivot/commits/gh-pages --jq .sha)"
+          if [[ ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Unexpected levelPivot revision: $revision" >&2
+            exit 1
+          fi
+
+          REVISION="$revision" python3 - <<'PY'
           import json
+          import os
           import re
           import subprocess
           from pathlib import Path
 
           path = Path("package.nix")
           contents = path.read_text()
-          for name in ("levelPivot",):
-              pattern = rf'({name} = fetchurl \{{\n    url = "([^"]+)";\n    hash = )"[^"]+";'
-              match = re.search(pattern, contents)
-              if match is None:
-                  raise SystemExit(f"Could not find mutable source {name}")
-              result = subprocess.run(
-                  ["nix", "store", "prefetch-file", "--json", match.group(2)],
-                  check=True,
-                  capture_output=True,
-                  text=True,
-              )
-              source_hash = json.loads(result.stdout)["hash"]
-              contents, count = re.subn(
-                  pattern,
-                  rf'\1"{source_hash}";',
-                  contents,
-                  count=1,
-              )
-              if count != 1:
-                  raise SystemExit(f"Expected one hash for {name}, found {count}")
-          path.write_text(contents)
+          pattern = (
+              r'(levelPivot = fetchurl \{\n    url = ")'
+              r'(https://raw\.githubusercontent\.com/Nexus-Mods/duckdb-level-pivot/)[0-9a-f]{40}(/[^"]+)'
+              r'(";\n    hash = )"[^"]+";'
+          )
+          match = re.search(pattern, contents)
+          if match is None:
+              raise SystemExit("Could not find the levelPivot source")
+          url = f'{match.group(2)}{os.environ["REVISION"]}{match.group(3)}'
+          result = subprocess.run(
+              ["nix", "store", "prefetch-file", "--json", url],
+              check=True,
+              capture_output=True,
+              text=True,
+          )
+          source_hash = json.loads(result.stdout)["hash"]
+          replacement = f'{match.group(1)}{url}{match.group(4)}"{source_hash}";'
+          path.write_text(contents[: match.start()] + replacement + contents[match.end() :])
           PY
 
       - name: Update pnpm dependency hash
